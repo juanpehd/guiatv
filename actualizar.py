@@ -214,18 +214,6 @@ html = (html.replace('__CATS__', json.dumps(cat_list, ensure_ascii=False))
             .replace('__SPORT__', json.dumps(sport, ensure_ascii=False))
             .replace('__GEN__', datetime.now().strftime('%d/%m/%Y %H:%M')))
 
-if os.environ.get('WEB_PASS'):
-    import base64
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-    from cryptography.hazmat.primitives import hashes
-    salt, iv = os.urandom(16), os.urandom(12)
-    key = PBKDF2HMAC(hashes.SHA256(), 32, salt, 200000).derive(os.environ['WEB_PASS'].strip().encode())
-    ct = AESGCM(key).encrypt(iv, html.encode('utf-8'), None)
-    b64 = lambda x: base64.b64encode(x).decode()
-    html = open(os.path.join(base, 'candado.html'), encoding='utf-8').read() \
-        .replace('__SALT__', b64(salt)).replace('__IV__', b64(iv)).replace('__CT__', b64(ct))
-
 out_path = os.path.join(base, 'GuiaTV.html')
 open(out_path, 'w', encoding='utf-8').write(html)
 if tmp: shutil.rmtree(tmp, ignore_errors=True)
