@@ -7,11 +7,13 @@ form{text-align:center}input,button{font-size:18px;padding:12px;border-radius:10
 <form id="f"><h2>🔒 Guía TV</h2><input id="p" type="password" placeholder="Contraseña" autocomplete="current-password"><br>
 <label><input type="checkbox" id="r" checked style="width:auto"> Recordar en este dispositivo</label><br><button>Entrar</button><div id="e"></div></form>
 <script>
-const S='__SALT__',I='__IV__',C='__CT__';const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function go(pw,save){try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d(S),iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
-const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d(I)},key,d(C)));
+(()=>{
+const _S='__SALT__',_I='__IV__',_C='__CT__';const _d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function _go(pw,save){try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:_d(_S),iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
+const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:_d(_I)},key,_d(_C)));
 if(save)localStorage.setItem('gpw',pw);document.open();document.write(h);document.close();return true}catch(x){return false}}
-const sv=localStorage.getItem('gpw');if(sv)go(sv,false).then(ok=>{if(!ok)localStorage.removeItem('gpw')});
-f.onsubmit=async ev=>{ev.preventDefault();e.textContent='...';if(!await go(p.value,r.checked))e.textContent='Contraseña incorrecta'};
+const _sv=localStorage.getItem('gpw');if(_sv)_go(_sv,false).then(ok=>{if(!ok)localStorage.removeItem('gpw')});
+document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();document.getElementById('e').textContent='...';if(!await _go(document.getElementById('p').value,document.getElementById('r').checked))document.getElementById('e').textContent='Contraseña incorrecta'};
+})();
 </script></body></html>
