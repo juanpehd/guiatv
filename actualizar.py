@@ -33,14 +33,22 @@ def norm(name):
     if not name: return ''
     t = unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode('ascii').lower()
     t = re.sub(r'^[\[\(\s]*(eu\s*[|i]\s*)?(es|spain|espana|esp)\s*[:|\-\]\)]*\s*', '', t)
+    t = re.sub(r'#\s*\d+\b', ' ', t)
     t = re.sub(r'\b(movistar\s*\+|movistar|m\+)\b', 'm ', t)
+    t = re.sub(r'\bm\s+plus\+?\b', 'm plus', t)
     t = re.sub(r'\b(la\s*liga)\b', 'laliga', t)
     t = re.sub(r'\b(tve\s*1|la\s*1)\b', 'la1', t)
     t = re.sub(r'\b(tve\s*2|la\s*2)\b', 'la2', t)
+    t = re.sub(r'\b(a3\s*series|atres\s*series)\b', 'atreseries', t)
     t = re.sub(r'\b(24\s*h|24\s*horas)\b', '24h', t)
     t = re.sub(r'\b(4k|uhd|fhd|full\s*hd|hd|sd|hevc|h\.?265|h\.?264|50fps|60fps|raw|vip|backup|bk|opt|multi|es|spain|esp|tv|channel)\b', ' ', t)
     t = re.sub(r'[^a-z0-9]+', ' ', t).strip()
     return t
+
+def norm_loose(name):
+    t = norm(name)
+    t = re.sub(r'\b(selekt|tvt|internacional|espana|espanol|en|canal|network)\b', ' ', t)
+    return re.sub(r'\s+', ' ', t).strip()
 
 # 2) Lista de canales de España desde Xtream API
 print('Descargando canales de Espana...')
@@ -70,6 +78,7 @@ epg_sources = [
 
 # name_to_key: normalized name -> epg_key; raw_id_to_key: provider epg_channel_id -> epg_key
 name_to_key = {}
+loose_to_key = {}
 prov_id_to_key = {}
 all_progs = {}   # epg_key -> list of [start, stop, title, desc, cat]
 key_display = {} # epg_key -> clean display name
@@ -114,6 +123,9 @@ for src_name, url in epg_sources:
             nk = norm(dn)
             if nk and nk not in name_to_key:
                 name_to_key[nk] = ekey
+            lk = norm_loose(dn)
+            if lk and lk not in loose_to_key:
+                loose_to_key[lk] = ekey
         # also index cid itself normalized
         n_cid = norm(cid.split('.')[0])
         if n_cid and n_cid not in name_to_key:
@@ -134,8 +146,11 @@ for st in es_streams:
         ekey = prov_id_to_key[epg_id]
     if not ekey:
         nk = norm(cname)
+        lk = norm_loose(cname)
         if nk in name_to_key:
             ekey = name_to_key[nk]
+        elif lk in loose_to_key:
+            ekey = loose_to_key[lk]
         elif epg_id:
             n_eid = norm(epg_id.split('.')[0])
             if n_eid in name_to_key:
