@@ -5,7 +5,7 @@ base = os.path.dirname(os.path.abspath(__file__))
 # 1) datos de la cuenta: de variables de entorno (web) o desde IPTVnator (PC)
 tmp = None
 if os.environ.get('XT_SERVER'):
-    s, u, p = os.environ['XT_SERVER'], os.environ['XT_USER'], os.environ['XT_PASS']
+    s, u, p = (os.environ[k].strip() for k in ('XT_SERVER', 'XT_USER', 'XT_PASS'))
 else:
   src = os.path.join(os.path.expanduser('~'), '.iptvnator', 'databases')
   tmp = os.path.join(base, '_db'); os.makedirs(tmp, exist_ok=True)
@@ -76,7 +76,7 @@ if os.environ.get('WEB_PASS'):
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
     from cryptography.hazmat.primitives import hashes
     salt, iv = os.urandom(16), os.urandom(12)
-    key = PBKDF2HMAC(hashes.SHA256(), 32, salt, 200000).derive(os.environ['WEB_PASS'].encode())
+    key = PBKDF2HMAC(hashes.SHA256(), 32, salt, 200000).derive(os.environ['WEB_PASS'].strip().encode())
     ct = AESGCM(key).encrypt(iv, html.encode('utf-8'), None)
     b = lambda x: base64.b64encode(x).decode()
     html = open(os.path.join(base, 'candado.html'), encoding='utf-8').read() \
