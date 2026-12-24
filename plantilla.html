@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111">
+<title>Guía TV</title><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
+.wrap{max-width:900px;margin:0 auto}
+header{position:sticky;top:0;background:#1b1b1b;padding:10px;z-index:2;box-shadow:0 2px 6px #0008}
+h1{font-size:18px;margin:0 0 8px}small{color:#888;font-weight:normal}
+input{width:100%;padding:10px;border-radius:10px;border:0;background:#2a2a2a;color:#fff;font-size:16px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}
+button{background:#333;color:#fff;border:0;padding:9px 12px;border-radius:8px;font-size:15px;cursor:pointer}
+button.act{background:#2a6fd6}
+.ch{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #222;cursor:pointer}
+.ch:hover{background:#1a1a1a}
+.ch img{width:44px;height:44px;object-fit:contain;background:#222;border-radius:8px}
+.n{font-weight:600}.now{color:#9cf;font-size:14px}.nx{color:#888;font-size:13px}
+.bar{height:3px;background:#333;border-radius:2px;margin-top:4px}.bar i{display:block;height:100%;background:#4af;border-radius:2px}
+.p{padding:10px;border-bottom:1px solid #222}.p.on{background:#1a2a3a}
+.h{color:#4af;font-size:13px}.d{color:#aaa;font-size:13px;margin-top:4px}
+.day{padding:6px 10px;background:#222;color:#ccc;font-size:13px;text-transform:capitalize}
+.m{display:flex;gap:10px;padding:10px;border-bottom:1px solid #222;align-items:center}
+.m .hr{font-weight:700;color:#4af;min-width:52px}.m .tv{color:#fc6;font-size:13px}
+.tag{font-size:11px;padding:2px 6px;border-radius:6px;background:#c33;margin-left:6px}
+.ico{font-size:22px}
+</style></head><body><div class="wrap">
+<header><h1>📺 Guía TV <small>act. __GEN__</small></h1>
+<div class="tabs" id="tabs"><button id="t1" class="act" onclick="tab(1)">Canales</button><button id="t2" onclick="tab(2)">⚽ Fútbol</button><button id="t3" onclick="tab(3)">🏀 Baloncesto</button></div>
+<div id="hl"><input id="q" placeholder="Buscar..."></div>
+<div id="hd" style="display:none"><button onclick="back()">← Volver</button> <b id="dn"></b></div></header>
+<div id="list"></div><div id="det" style="display:none"></div></div>
+<script>
+const D=__DATA__, S=__SPORT__; let T=1;
+const f=t=>new Date(t*1000).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const dd=t=>new Date(t*1000).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cur(c,n){const i=c.p.findIndex(p=>p[1]>n);return i<0?[null,null]:[c.p[i],c.p[i+1]]}
+function tab(k){T=k;[1,2,3].forEach(i=>document.getElementById('t'+i).classList.toggle('act',i==k));back();render()}
+function render(){const n=Date.now()/1000,q=document.getElementById('q').value.toLowerCase();let h='';
+ if(T==1){D.forEach((c,k)=>{const[a,b]=cur(c,n);
+  if(q&&!c.n.toLowerCase().includes(q)&&!c.p.some(p=>p[1]>n&&p[2].toLowerCase().includes(q)))return;
+  const pc=a&&a[0]<=n?Math.min(100,(n-a[0])/(a[1]-a[0])*100):0;
+  h+=`<div class="ch" onclick="op(${k})">${c.i?`<img loading="lazy" src="${esc(c.i)}" onerror="this.style.visibility='hidden'">`:'<img>'}
+  <div style="flex:1;min-width:0"><div class="n">${esc(c.n)}</div>
+  <div class="now">${a?f(a[0])+' '+esc(a[2]):'Sin datos'}</div><div class="bar"><i style="width:${pc}%"></i></div>
+  ${b?`<div class="nx">Después ${f(b[0])} · ${esc(b[2])}</div>`:''}</div></div>`})}
+ else{const K=T==2?'F':'B';let day='';
+  S.filter(x=>x[4]==K&&x[1]>n&&(!q||(x[2]+' '+x[3]).toLowerCase().includes(q))).forEach(x=>{
+   const d=dd(x[0]);if(d!=day){day=d;h+=`<div class="day">${d}</div>`}
+   const on=x[0]<=n;
+   h+=`<div class="m"><div class="hr">${f(x[0])}</div><div style="flex:1"><div>${esc(x[2])}${on?'<span class="tag">AHORA</span>':''}</div><div class="tv">📺 ${esc(x[3])}</div></div></div>`})}
+ document.getElementById('list').innerHTML=h||'<p style="padding:20px">Nada encontrado</p>'}
+function op(k){const c=D[k],n=Date.now()/1000;let h='',day='';
+ c.p.filter(p=>p[1]>n).forEach(p=>{const d=dd(p[0]);if(d!=day){day=d;h+=`<div class="day">${d}</div>`}
+  h+=`<div class="p ${p[0]<=n?'on':''}"><div class="h">${f(p[0])} – ${f(p[1])}</div><div>${esc(p[2])}</div>${p[3]?`<div class="d">${esc(p[3])}</div>`:''}</div>`});
+ dn.textContent=c.n;hl.style.display=list.style.display=tabs.style.display='none';hd.style.display=det.style.display='block';det.innerHTML=h;scrollTo(0,0)}
+function back(){hl.style.display=list.style.display='block';tabs.style.display='flex';hd.style.display=det.style.display='none'}
+q.oninput=render;render();setInterval(render,60000);
+</script></body></html>
