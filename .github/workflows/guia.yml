@@ -1,0 +1,36 @@
+name: Actualizar guia
+on:
+  schedule:
+    - cron: '0 4,12,18 * * *'   # 3 veces al dia
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generar guia
+        env:
+          XT_SERVER: ${{ secrets.XT_SERVER }}
+          XT_USER: ${{ secrets.XT_USER }}
+          XT_PASS: ${{ secrets.XT_PASS }}
+          WEB_PASS: ${{ secrets.WEB_PASS }}
+        run: pip install cryptography && python actualizar.py
+      - name: Preparar web
+        run: mkdir -p public && cp GuiaTV.html public/index.html && cp manifest.json public/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
